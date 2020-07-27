@@ -59,6 +59,22 @@ Supondo pontos com precisão ligeiramente maior, 10 dígitos no Geohash (espaça
 ## Salvando em GeoJSON
 
 ```sql
+-- EXEMPLO DE EXPORTACAO PARA GEOJSON:
+
+SELECT pg_catalog.pg_file_write(  -- no futuro automatizar funções de write
+  '/tmp/pg_io/poa-igor_num2.geojson'
+  , jsonb_pretty( geojson_collect_from_tablename('vw_poa_igor') )
+  , false
+);
+```
+-----
+
+Lembretes: abaixo trechos da *library* publica utilizdos
+
+```sql
+ CREATE FUNCTION ROUND(float,int) RETURNS NUMERIC AS $$
+    SELECT ROUND($1::numeric,$2);
+ $$ language SQL IMMUTABLE;
 
 create extension adminpack;
 
@@ -71,19 +87,4 @@ BEGIN
   RETURN QUERY EXECUTE q;
 END
 $f$ language PLpgSQL IMMUTABLE;
--- EXEMPLO: 
-
-SELECT pg_catalog.pg_file_write(
-  '/tmp/pg_io/poa-igor_num2.geojson'::text
-  , jsonb_pretty( geojson_collect_from_tablename('vw_poa_igor') )
-  , false
-);
-```
------
-Lembretes:
-
-```sql
- CREATE FUNCTION ROUND(float,int) RETURNS NUMERIC AS $$
-    SELECT ROUND($1::numeric,$2);
- $$ language SQL IMMUTABLE;
 ```
