@@ -56,8 +56,30 @@ Supondo pontos com precisão ligeiramente maior, 10 dígitos no Geohash (espaça
  6fes |     0.61 |      58755 | 58972
  6fet |     0.62 |      78192 | 78318
 
------
+## Salvando em GeoJSON
 
+```sql
+
+create extension adminpack;
+
+CREATE or replace FUNCTION geojson_collect_from_tablename(p_tbame text) RETURNS SETOF jsonb AS $f$
+DECLARE
+  q text;
+BEGIN
+  q := E'SELECT ST_AsGeoJSON(t1, \'geom\', 7, true)::jsonb AS x FROM '|| $1 || ' t1';
+  q := E'SELECT jsonb_build_object(\'features\',jsonb_agg(x),\'type\',\'FeatureCollection\')  FROM ('|| q ||') t2 LIMIT 1';
+  RETURN QUERY EXECUTE q;
+END
+$f$ language PLpgSQL IMMUTABLE;
+-- EXEMPLO: 
+
+SELECT pg_catalog.pg_file_write(
+  '/tmp/pg_io/poa-igor_num2.geojson'::text
+  , jsonb_pretty( geojson_collect_from_tablename('vw_poa_igor') )
+  , false
+);
+```
+-----
 Lembretes:
 
 ```sql
